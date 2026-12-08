@@ -1,5 +1,5 @@
 """
-Monte Carlo test.
+Monte Carlo.
 
 Game: even-money bets won with probability p. Each round the gambler wagers a
 fixed fraction f of the current bankroll, for N rounds. The bankroll is

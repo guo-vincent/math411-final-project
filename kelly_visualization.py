@@ -7,8 +7,6 @@ Figures (saved as PNGs in ./kelly_figures/):
     3_ruin_timing.png    share of paths that have hit the ruin level by round n
     4_growth_vs_risk.png G(f), the L_N <= R_N <= a^lambda* bracket, and the growth/risk frontier
     5_convergence.png    Monte Carlo estimate of R_N settling down as paths accumulate
-
-Run:  python kelly_visualization.py
 """
 import os
 import numpy as np
