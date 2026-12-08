@@ -331,6 +331,7 @@ def fig_ruin_timing(res):
     save(fig, "3_ruin_timing.png")
 
 # ---------------- Figure 4: growth vs risk ----------------
+
 def fig_growth_vs_risk(res, grid_R, grid_L):
     names5 = list(FRACTIONS)
     fine = np.linspace(0.005, 0.30, 300)
@@ -339,77 +340,172 @@ def fig_growth_vs_risk(res, grid_R, grid_L):
     U_fine = np.array([upper_bound(f) for f in fine])
     G_star = G(F_STAR)
 
-    fig, axes = plt.subplots(1, 3, figsize=(17, 5.5))
+    # ==========================================================
+    # Figure 4a: Expected logarithmic growth
+    # ==========================================================
+    fig, ax = plt.subplots(figsize=(7, 5))
 
-    # (a) growth rate
-    ax = axes[0]
     delta = fine / F_STAR - 1
-    ax.plot(x_fine, G(fine), color="black", lw=2, label=r"exact $G(f)$")
-    ax.plot(x_fine, G_star * (1 - delta**2), color="tab:blue", ls="--", lw=1.5,
-            label=r"near-Kelly approx $G(f^*)(1-\delta^2)$")
+
+    ax.plot(
+        x_fine, G(fine),
+        color="black", lw=2,
+        label=r"Exact $G(f)$"
+    )
+
+    ax.plot(
+        x_fine, G_star * (1 - delta**2),
+        color="tab:blue", ls="--", lw=1.8,
+        label=r"Near-Kelly approximation"
+    )
+
     ax.axhline(0, color="grey", lw=1)
     ax.axvline(1, color="grey", ls=":", lw=1)
+
     for name in names5:
         f = FRACTIONS[name]
-        ax.scatter(f / F_STAR, G(f), s=70, color=COLORS[name], zorder=5, edgecolor="black")
-    ax.set_xlabel(r"bet size as a multiple of Kelly, $f/f^*$")
-    ax.set_ylabel("expected log growth per round, $G(f)$")
-    ax.set_title("(a) Growth: peaks at Kelly, ~0 at 2x Kelly", fontsize=12)
+        ax.scatter(
+            f / F_STAR, G(f),
+            s=80, color=COLORS[name],
+            zorder=5, edgecolor="black"
+        )
+
+    ax.set_xlabel(r"Bet size as a multiple of Kelly, $f/f^*$")
+    ax.set_ylabel(r"Expected log growth per round, $G(f)$")
+    ax.set_title("Expected Logarithmic Growth", fontsize=14, pad=10)
+
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="lower center")
 
-    # (b) risk and bounds
-    ax = axes[1]
-    ax.fill_between(x_fine, L_normal(fine), U_fine, color="tab:purple", alpha=0.10,
-                    label="bracket between the bounds")
-    ax.plot(x_fine, L_normal(fine), color="tab:green", lw=1.8, label=r"lower bound $L_N$ (normal approx.)")
-    ax.plot(x_fine, U_fine, color="tab:purple", lw=1.8, label=r"upper bound $a^{\lambda^*}$")
+    fig.tight_layout()
+    save(fig, "4a_growth_rate.png")
+
+
+    # ==========================================================
+    # Figure 4b: Risk of ruin and theoretical bounds
+    # ==========================================================
+    fig, ax = plt.subplots(figsize=(7, 5))
+
+    L_fine = L_normal(fine)
+
+    ax.fill_between(
+        x_fine, L_fine, U_fine,
+        color="tab:purple", alpha=0.10,
+        label="Bracket between the bounds"
+    )
+
+    ax.plot(
+        x_fine, L_fine,
+        color="tab:green", lw=1.8,
+        label=r"Lower bound $L_N$ (normal approximation)"
+    )
+
+    ax.plot(
+        x_fine, U_fine,
+        color="tab:purple", lw=1.8,
+        label=r"Upper bound $a^{\lambda^*}$"
+    )
+
     lo, hi = wilson(grid_R * GRID_M, GRID_M)
-    ax.fill_between(x_grid, lo, hi, color="black", alpha=0.15)
-    ax.plot(x_grid, grid_R, color="black", lw=2, label=r"simulated $R_N(f)$")
-    ax.plot(x_grid, grid_L, color="black", lw=1.2, ls="--", label=r"simulated $L_N(f)$")
+
+    ax.fill_between(
+        x_grid, lo, hi,
+        color="black", alpha=0.15
+    )
+
+    ax.plot(
+        x_grid, grid_R,
+        color="black", lw=2,
+        label=r"Simulated $R_N(f)$"
+    )
+
+    ax.plot(
+        x_grid, grid_L,
+        color="black", lw=1.5, ls="--",
+        label=r"Simulated $L_N(f)$"
+    )
+
     ax.axvline(1, color="grey", ls=":", lw=1)
+
     for name in names5:
         f = FRACTIONS[name]
-        ax.scatter(f / F_STAR, res["ever"][name].mean(), s=70, color=COLORS[name],
-                   zorder=5, edgecolor="black")
+        ax.scatter(
+            f / F_STAR, res["ever"][name].mean(),
+            s=80, color=COLORS[name],
+            zorder=5, edgecolor="black"
+        )
+
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
     ax.set_ylim(0, 1.0)
-    ax.set_xlabel(r"bet size as a multiple of Kelly, $f/f^*$")
-    ax.set_ylabel("probability")
-    ax.set_title("(b) Risk of ruin keeps rising with bet size", fontsize=12)
+
+    ax.set_xlabel(r"Bet size as a multiple of Kelly, $f/f^*$")
+    ax.set_ylabel("Probability")
+    ax.set_title("Risk of Ruin and Probability Bounds", fontsize=14, pad=10)
+
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="upper left", fontsize=9)
 
-    # (c) frontier
-    ax = axes[2]
+    fig.tight_layout()
+    save(fig, "4b_risk_and_bounds.png")
+
+
+    # ==========================================================
+    # Figure 4c: Growth-risk frontier
+    # ==========================================================
+    fig, ax = plt.subplots(figsize=(7, 5))
+
     efficient = GRID_F <= F_STAR + 1e-9
     beyond = GRID_F >= F_STAR - 1e-9
-    ax.plot(grid_R[efficient], G(GRID_F[efficient]) / G_star, color="tab:blue", lw=2.5,
-            label=r"$f \leq f^*$: less bet = less risk")
-    ax.plot(grid_R[beyond], G(GRID_F[beyond]) / G_star, color=RUINED, lw=2.5, ls="--",
-            label=r"$f > f^*$: more risk AND less growth")
+
+    ax.plot(
+        grid_R[efficient],
+        G(GRID_F[efficient]) / G_star,
+        color="tab:blue", lw=2.5,
+        label=r"$f \leq f^*$: less bet = less risk"
+    )
+
+    ax.plot(
+        grid_R[beyond],
+        G(GRID_F[beyond]) / G_star,
+        color=RUINED, lw=2.5, ls="--",
+        label=r"$f > f^*$: more risk AND less growth"
+    )
+
     for name in names5:
         f = FRACTIONS[name]
         r = res["ever"][name].mean()
         g = G(f) / G_star
-        ax.scatter(r, g, s=90, color=COLORS[name], zorder=5, edgecolor="black")
-        ax.annotate(name, (r, g), textcoords="offset points", xytext=(8, -4), fontsize=9)
+
+        ax.scatter(
+            r, g,
+            s=90, color=COLORS[name],
+            zorder=5, edgecolor="black"
+        )
+
+        ax.annotate(
+            name, (r, g),
+            textcoords="offset points",
+            xytext=(8, -4),
+            fontsize=10
+        )
+
     ax.axhline(0, color="grey", lw=1)
+
     ax.set_xlim(-0.02, 0.9)
-    ax.set_ylim(-0.3, 1.12)     # clip the steep far-right tail so the useful region is readable
+    ax.set_ylim(-0.3, 1.12)
+
     ax.xaxis.set_major_formatter(PercentFormatter(1.0))
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
-    ax.set_xlabel(r"simulated risk of ruin $R_N(f)$")
-    ax.set_ylabel(r"share of Kelly's growth, $G(f)/G(f^*)$")
-    ax.set_title("(c) Growth vs. risk trade-off", fontsize=12)
+
+    ax.set_xlabel(r"Simulated risk of ruin, $R_N(f)$")
+    ax.set_ylabel(r"Share of Kelly's growth, $G(f)/G(f^*)$")
+    ax.set_title("Growth-Risk Frontier", fontsize=14, pad=10)
+
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="lower right", fontsize=9)
 
-    fig.suptitle(f"Growth and risk of ruin across betting fractions (p = {p}, a = {a}, N = {N})",
-                 fontsize=14)
-    fig.tight_layout(rect=(0, 0, 1, 0.98))
-    save(fig, "4_growth_vs_risk.png")
+    fig.tight_layout()
+    save(fig, "4c_growth_risk_frontier.png")
 
 # ---------------- Figure 5: convergence of estimate ----------------
 def fig_convergence(res):

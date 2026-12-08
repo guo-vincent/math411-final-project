@@ -120,8 +120,13 @@ def main():
     print(f"{'strategy':<14}{'delta':>7}{'G ratio:':>10}{'1-d^2':>8}{'exact':>8}{'sim':>8}"
           f"{'  sigma ratio:':>15}{'1+d':>7}{'exact':>8}{'sim':>8}")
     g_star, s_star = sim["Full Kelly"]
+    by_name = {r["strategy"]: r for r in rows}
     for name, f in FRACTIONS.items():
         d = f / F_STAR - 1
+        by_name[name].update(
+            delta=d,
+            G_ratio_pred=1 - d ** 2, G_ratio_exact=G(f) / G(F_STAR), G_ratio_sim=sim[name][0] / g_star,
+            sigma_ratio_pred=1 + d, sigma_ratio_exact=sigma(f) / sigma(F_STAR), sigma_ratio_sim=sim[name][1] / s_star)
         print(f"{name:<14}{d:>7.2f}{'':>10}{1 - d**2:>8.3f}{G(f)/G(F_STAR):>8.3f}"
               f"{sim[name][0]/g_star:>8.3f}{'':>15}{1 + d:>7.3f}"
               f"{sigma(f)/sigma(F_STAR):>8.3f}{sim[name][1]/s_star:>8.3f}")
@@ -137,7 +142,9 @@ def main():
     rows.append(dict(strategy=f"Fixed ${FIXED_BET}", f=np.nan, G=np.nan, sigma=np.nan,
                      sim_growth=np.nan, sim_sigma=np.nan, L_normal=np.nan,
                      L_sim=fd["ended"] / M, R_sim=fd["ever"] / M, R_ci95=np.nan,
-                     upper=classical))
+                     upper=classical,
+                     delta=np.nan, G_ratio_pred=np.nan, G_ratio_exact=np.nan, G_ratio_sim=np.nan,
+                     sigma_ratio_pred=np.nan, sigma_ratio_exact=np.nan, sigma_ratio_sim=np.nan))
 
     with open("results.csv", "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
