@@ -39,7 +39,7 @@ N_SHOW = 100                          # individual paths drawn per panel
 GRID_F = np.linspace(0.01, 0.30, 30)  # betting fractions for the growth/risk sweep
 GRID_M = 50_000                       # paths per fraction in the sweep
 OUT_DIR = "kelly_figures"
-DPI = 150
+DPI = 600
 SHOW = True                           # open figures in windows
 
 COLORS = {
@@ -159,7 +159,12 @@ def save(fig, filename):
 
 # ---------------- Figure 1: sample paths ----------------
 def fig_sample_paths(res):
-    fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharex=True, sharey=True)
+    fig, axes = plt.subplots(
+        3, 2,
+        figsize=(6.5, 9.5),
+        sharex=True,
+        sharey=True
+    )
     rounds = np.arange(N + 1)
 
     for ax, name in zip(axes.flat, res["names"]):
@@ -194,22 +199,60 @@ def fig_sample_paths(res):
         ax.set_ylabel("bankroll $W_n$ (log scale)")
 
     handles = [
-        Line2D([], [], color=SURVIVE, lw=1.5, alpha=0.7, label="path never hit ruin level"),
-        Line2D([], [], color=RUINED, lw=1.5, alpha=0.8, label="path hit ruin level at some round"),
-        Line2D([], [], color="black", lw=2, label=r"typical path $W_0e^{nG(f)}$ (fixed \$: expected)"),
-        Line2D([], [], color="black", ls="--", lw=1.2, label=r"ruin level $aW_0$ = \$500"),
+        Line2D(
+            [], [], color=SURVIVE, lw=1.8, alpha=0.7,
+            label="Path never hit ruin level"
+        ),
+        Line2D(
+            [], [], color=RUINED, lw=1.8, alpha=0.8,
+            label="Path hit ruin level at some round"
+        ),
+        Line2D(
+            [], [], color="black", lw=2,
+            label="Typical path (fixed dollar: expected)"
+        ),
+        Line2D(
+            [], [], color="black", ls="--", lw=1.2,
+            label="Ruin threshold: $500"
+        ),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=10)
-    fig.suptitle(f"Kelly random walks: {N_SHOW} simulated bankroll paths per strategy "
-                 f"(p = {p}, N = {N}, W0 = ${W0})", fontsize=14)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
+
+    fig.suptitle(
+        "Kelly random walks: 100 simulated bankroll paths per strategy\n"
+        f"Win probability = {p}, N = {N}, W0 = ${W0:,}",
+        fontsize=15,
+        y=0.985
+    )
+
+    fig.legend(
+        handles=handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.015),
+        ncol=2,
+        frameon=False,
+        fontsize=11,
+        handlelength=2.5,
+        columnspacing=2.0,
+        labelspacing=1.0
+    )
+
+    # Reserve space for title and legend
+    fig.tight_layout(
+        rect=(0.02, 0.10, 0.98, 0.98),
+        h_pad=2.0,
+        w_pad=1.5
+    )
+
     save(fig, "1_sample_paths.png")
 
 # ---------------- Figure 2: terminal distribution ----------------
 def fig_terminal_dist(res):
     """X_N depends only on K = number of wins, so the histogram has one exact bar
     per value of K (no binning artifacts)."""
-    fig, axes = plt.subplots(2, 3, figsize=(15, 8.5))
+    fig, axes = plt.subplots(
+        3, 2,
+        figsize=(6.5, 9.5)
+    )
     ks = np.arange(N + 1)
     freq = res["k_counts"] / M
 
@@ -263,7 +306,7 @@ def fig_terminal_dist(res):
     ]
     fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=10)
     fig.suptitle(f"Where {M:,} paths finish after N = {N} rounds", fontsize=14)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.98))
     save(fig, "2_terminal_dist.png")
 
 # ---------------- Figure 3: ruin timing ----------------
@@ -365,12 +408,17 @@ def fig_growth_vs_risk(res, grid_R, grid_L):
 
     fig.suptitle(f"Growth and risk of ruin across betting fractions (p = {p}, a = {a}, N = {N})",
                  fontsize=14)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0, 1, 0.98))
     save(fig, "4_growth_vs_risk.png")
 
 # ---------------- Figure 5: convergence of estimate ----------------
 def fig_convergence(res):
-    fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharex=True)
+    fig, axes = plt.subplots(
+        3, 2,
+        figsize=(6.5, 9.5),
+        sharex=True,
+        sharey=True
+    )
     idx = np.unique(np.geomspace(50, M, 300).astype(int))
 
     for ax, name in zip(axes.flat, res["names"]):
@@ -407,7 +455,7 @@ def fig_convergence(res):
     ]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=10)
     fig.suptitle("Monte Carlo convergence of the risk-of-ruin estimate", fontsize=14)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.98))
     save(fig, "5_convergence.png")
 
 # ---------------- Main ----------------
