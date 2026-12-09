@@ -39,4 +39,4 @@ python kelly_visualization.py
 
 Both scripts use a fixed random seed (42), so each run gives the same results. Parameters (win probability, horizon, ruin threshold and so on) are set at the top of each script.
 
-`kelly_visualization.py` opens figure windows after saving them. To skip this, set `SHOW =
+`kelly_visualization.py` opens figure windows after saving them.
