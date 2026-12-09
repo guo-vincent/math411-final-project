@@ -89,8 +89,6 @@ def wilson(k, n, z=1.96):
 
 # ---------------- Monte Carlo ----------------
 def simulate():
-    """Same draws as kelly_simulation.py. Keeps per-path 'ever ruined' flags,
-    a few sample paths, and the ruin-by-round counts needed for the plots."""
     rng = np.random.default_rng(SEED)
     names = list(FRACTIONS) + ["Fixed dollar"]
     ever = {n: [] for n in names}
@@ -248,7 +246,7 @@ def fig_sample_paths(res):
 # ---------------- Figure 2: terminal distribution ----------------
 def fig_terminal_dist(res):
     """X_N depends only on K = number of wins, so the histogram has one exact bar
-    per value of K (no binning artifacts)."""
+    per value of K."""
     fig, axes = plt.subplots(
         3, 2,
         figsize=(6.5, 9.5)
@@ -340,9 +338,7 @@ def fig_growth_vs_risk(res, grid_R, grid_L):
     U_fine = np.array([upper_bound(f) for f in fine])
     G_star = G(F_STAR)
 
-    # ==========================================================
     # Figure 4a: Expected logarithmic growth
-    # ==========================================================
     fig, ax = plt.subplots(figsize=(7, 5))
 
     delta = fine / F_STAR - 1
@@ -381,9 +377,7 @@ def fig_growth_vs_risk(res, grid_R, grid_L):
     save(fig, "4a_growth_rate.png")
 
 
-    # ==========================================================
     # Figure 4b: Risk of ruin and theoretical bounds
-    # ==========================================================
     fig, ax = plt.subplots(figsize=(7, 5))
 
     L_fine = L_normal(fine)
@@ -449,9 +443,7 @@ def fig_growth_vs_risk(res, grid_R, grid_L):
     save(fig, "4b_risk_and_bounds.png")
 
 
-    # ==========================================================
     # Figure 4c: Growth-risk frontier
-    # ==========================================================
     fig, ax = plt.subplots(figsize=(7, 5))
 
     efficient = GRID_F <= F_STAR + 1e-9
