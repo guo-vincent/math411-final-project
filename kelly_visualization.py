@@ -316,10 +316,10 @@ def fig_ruin_timing(res):
     for name in res["names"]:
         c = COLORS[name]
         share = res["ruined_by_round"][name] / M
-        ax.plot(rounds, share, color=c, lw=2.2, label=name)
+        ax.plot(rounds, share, color=c, lw=3.2, label=name)
         U = res["upper"][name]
         if not np.isnan(U):
-            ax.axhline(U, color=c, ls=":", lw=1.2, alpha=0.7)
+            ax.axhline(U, color=c, ls=":", lw=3.2, alpha=0.7)
     ax.plot([], [], color="grey", ls=":", label=r"upper bound $a^{\lambda^*}$ (fixed \$: classical)")
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
     ax.set_xlabel("round n")
